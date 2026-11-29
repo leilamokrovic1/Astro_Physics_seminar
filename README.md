@@ -1,1 +1,1 @@
-# Astro_Physics_seminar
+# Astrophysics seminar (project seminar, WS Uni Wien)
