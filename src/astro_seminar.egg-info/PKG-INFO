@@ -1,0 +1,5 @@
+Metadata-Version: 2.4
+Name: astro_seminar
+Version: 0.1.0
+Summary: Comparison between Shepard (PUM) and div-free RBF interpolation
+Requires-Python: >=3.10
