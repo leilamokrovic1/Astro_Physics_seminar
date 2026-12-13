@@ -1,7 +1,9 @@
 import numpy as np
 import pandas as pd
-from rbf_pum.kernels import cubic, first_cubic, second_cubic
+from rbf_pum.kernels import *
 from rbf_pum.div_free_rbf_inter import interpolation_matrix, interpolant, solve_coefficients
+from rbf_pum.geometry import *
+from rbf_pum.vector_fields import *
 
 
 def test_interpolation_matrix_shape():
@@ -44,3 +46,57 @@ def test_interpolant():
         exact = analytical_field(points[j])
         assert np.allclose(s, exact)    
 
+def test_interpolant_on_disk():
+    points = sample_disk(2, 200)
+    values = np.array([
+        analytical_field(x)
+        for x in points
+    ])
+    c = solve_coefficients(points, values, first_cubic, second_cubic, 1)
+    for j in range(len(points)):
+        s = interpolant(
+            points[j],
+            points,
+            c,
+            first_cubic,
+            second_cubic,
+            1
+        )
+        exact = analytical_field(points[j])
+        assert np.allclose(s, exact) 
+
+def test_interpolant_on_box():
+    points = sample_box(1 ,0.5,200)
+    values = np.array([
+        analytical_field(x)
+        for x in points
+    ])
+    c = solve_coefficients(points, values, first_cubic, second_cubic, 1)
+    for j in range(len(points)):
+        s = interpolant(
+            points[j],
+            points,
+            c,
+            first_cubic,
+            second_cubic,
+            1
+        )
+        exact = analytical_field(points[j])
+        assert np.allclose(s, exact) 
+
+
+def test_interpolant_on_field_loop():
+    points = sample_box(1 ,0.5, 200)
+    values = np.array([field_loop(x) for x in points])
+    c = solve_coefficients(points, values, first_gaussian, second_gaussian, 1)
+    for j in range(len(points)):
+        s = interpolant(
+            points[j],
+            points,
+            c,
+            first_gaussian,
+            second_gaussian,
+            1
+        )
+        exact = field_loop(points[j])
+        assert np.allclose(s, exact)
