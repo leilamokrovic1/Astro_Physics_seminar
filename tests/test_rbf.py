@@ -86,17 +86,57 @@ def test_interpolant_on_box():
 
 
 def test_interpolant_on_field_loop():
-    points = sample_box(1 ,0.5, 200)
+    points = sample_box(0.8 ,0.4, 200)
     values = np.array([field_loop(x) for x in points])
-    c = solve_coefficients(points, values, first_gaussian, second_gaussian, 1)
+    c = solve_coefficients(points, values, first_cubic, second_cubic, 1)
     for j in range(len(points)):
         s = interpolant(
             points[j],
             points,
             c,
-            first_gaussian,
-            second_gaussian,
+            first_cubic,
+            second_cubic,
             1
         )
         exact = field_loop(points[j])
+        
         assert np.allclose(s, exact)
+
+
+def test_interpolation_at_nodes():
+
+    N = 200
+    epsilon = 1
+    points = sample_box(1, 0.5, N)
+    values = np.array([field_loop(x) for x in points])
+    coeffs = solve_coefficients(
+        points,
+        values,
+        first_cubic,
+        second_cubic,
+        epsilon
+    )
+
+    errors = []
+
+    for i in range(N):
+        s = interpolant(
+            points[i],
+            points,
+            coeffs,
+            first_cubic,
+            second_cubic,
+            epsilon
+        )
+
+        error = np.linalg.norm(s - values[i])
+        errors.append(error)
+
+    
+    errors = np.array(errors)
+
+    print("Maximum nodal error:", np.max(errors))
+    print("Mean nodal error:", np.mean(errors))
+
+    # interpolation accuracy
+    assert np.max(errors) < 1e-8

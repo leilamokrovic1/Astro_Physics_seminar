@@ -140,7 +140,7 @@ def diag_radial_laplacian(x, y, kernel_first, kernel_second, epsilon=1):
     if np.isclose(r, 0):
         return 2*o2*I
     
-    return (o2 + 2*o1/r) *I
+    return (o2 + o1/r) *I
 
 # div free rbf kernel in 2d, used for 2-dimensional vector fields
 def div_free_kernel(x, y, kernel_first, kernel_second, epsilon=1):
