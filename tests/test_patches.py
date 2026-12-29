@@ -1,36 +1,124 @@
-# import numpy as np
-# from rbf_pum.patches import *
-# from rbf_pum.geometry import *
+
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.patches import Circle
+
+from rbf_pum.geometry import sample_disk
+from rbf_pum.patches import (
+    hexagonal_grid,
+    filter_centers,
+    construct_patches,
+)
 
 
-# def test_select_centers():
-#     points = sample_box(1, 0.5, 200)
-#     centers = select_centers(points)
-#     # default value for step is 20
-#     # therefore we should have exactly 200/20 = 10 patch centers
-#     assert centers.shape == (10, 2) 
+def test_plot_patches():
 
+    # 1. Generate sample nodes inside the unit disk
+    R = 1
+    np.random.seed(42)
+    points = sample_disk(R, 300)
 
-# def test_get_patch_nodes():
-#     points = sample_box(1, 0.5, 200)
-#     centers = select_centers(points) # 10 patch centers
-#     c = centers[6]
+    # 2. Generate hexagonal patch centres
+    H = 0.4
+    delta = 0.5
+    bounds = (-R, R, -R, R)
 
-#     _, patch_points = get_patch_nodes(c, 0.08, points)
-#     for p in patch_points:
-#         assert np.linalg.norm(patch_points - c)<= 0.08
+    centers = hexagonal_grid(bounds, H)
 
-# def test_construct_patches():
-#     points = sample_disk(3, 200)
-#     centers = select_centers(points)
-#     _, patches = construct_patches(points, centers, 0.5)
+    # Keep only centres inside the disk
+    centers = filter_centers(
+        centers,
+        lambda x: np.linalg.norm(x) <= R
+    )
 
-#     for patch in patches:
-#         assert len(patch)>0  # every patch is non-empty
-#     assert len(patches) == len(centers)
+    # 3. Construct patches
+    patches = construct_patches(
+        points,
+        centers,
+        H,
+        delta
+    )
 
-# def test_check_coverage():
-#     points = sample_box(4, 4, 400)
-#     centers = select_centers(points)
-#     patches_indices, _ = construct_patches(points, centers, 4)
-#     assert check_coverage(points, patches_indices)== True     
+    # 4. Check that every sample node belongs to at least one patch
+    for i, point in enumerate(points):
+
+        covered = any(
+            i in patch["indices"]
+            for patch in patches
+        )
+
+        assert covered, f"Sample node {i} is not covered"
+
+    # 5. Check that every patch contains at least one node
+    for i, patch in enumerate(patches):
+
+        assert len(patch["indices"]) > 0, (
+            f"Patch {i} contains no sample nodes"
+        )
+
+    # 6. Print the number of nodes in each patch
+    print("\nNumber of nodes in each patch:")
+
+    for i, patch in enumerate(patches):
+        print(
+            f"Patch {i}: "
+            f"{len(patch['indices'])} nodes, "
+            f"radius = {patch['radius']:.4f}"
+        )
+
+    # 7. Plot the computational domain
+    fig, ax = plt.subplots(figsize=(8, 8))
+
+    domain = Circle(
+        (0, 0),
+        R,
+        fill=False,
+        color="black",
+        linewidth=2
+    )
+    ax.add_patch(domain)
+
+    # 8. Plot patch boundaries
+    for patch in patches:
+
+        circle = Circle(
+            patch["center"],
+            patch["radius"],
+            fill=False,
+            edgecolor="gray",
+            alpha=0.7
+        )
+
+        ax.add_patch(circle)
+
+    # 9. Plot sample nodes
+    ax.scatter(
+        points[:, 0],
+        points[:, 1],
+        s=15,
+        label="Sample nodes"
+    )
+
+    # 10. Plot patch centres
+    ax.scatter(
+        centers[:, 0],
+        centers[:, 1],
+        marker="x",
+        s=70,
+        color="tab:orange",
+        label="Patch centres"
+    )
+
+    # 11. Plot settings
+    ax.set_aspect("equal")
+    ax.set_xlim(-1.1, 1.1)
+    ax.set_ylim(-1.1, 1.1)
+
+    ax.set_title("Hexagonal patch construction")
+    ax.set_xlabel("x")
+    ax.set_ylabel("y")
+
+    ax.legend()
+    ax.grid(True)
+
+    plt.show()

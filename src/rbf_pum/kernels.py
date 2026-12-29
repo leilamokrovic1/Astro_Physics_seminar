@@ -114,6 +114,33 @@ def first_gaussian(r, epsilon=1):
 def second_gaussian(r, epsilon=1):
     return 2*np.exp(-r**2)*(2*r**2 -1)
 
+
+def wendland(r, epsilon=1):
+    s = epsilon * r
+
+    if s >= 1:
+        return 0.0
+
+    return (1-s)**4 * (4*s+1)
+
+
+def wendland_first(r, epsilon=1):
+    s = epsilon * r
+
+    if s >= 1:
+        return 0.0
+
+    return -20 * epsilon**2 * r * (1-s)**3
+
+
+def wendland_second(r, epsilon=1):
+    s = epsilon * r
+
+    if s >= 1:
+        return 0.0
+
+    return -20 * epsilon**2 * (1-s)**2 * (1-4*s)
+
 ## construction of a div-free kernel
 # Hessian matrix
 def radial_hessian(x, y, kernel_first, kernel_second, epsilon=1):
@@ -148,3 +175,5 @@ def div_free_kernel(x, y, kernel_first, kernel_second, epsilon=1):
     L = diag_radial_laplacian(x, y, kernel_first, kernel_second, epsilon)
 
     return -L + H
+
+

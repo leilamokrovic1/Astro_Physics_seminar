@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 from rbf_pum.kernels import div_free_kernel
 
-
+## GLOBAL DIVERGENCE-FREE RBF INTERPOLATION
 # auxiliary function A_ij (dimensions 2x2)
 def A_ij_block(x_i, x_j, kernel_first, kernel_second, epsilon=1):
     Phi_ij = div_free_kernel(x_i, x_j, kernel_first, kernel_second, epsilon)
@@ -46,3 +46,11 @@ def interpolant(x, points, coeffs, kernel_fisrt, kernel_second, epsilon):
         s_j = Phi_j @ coeffs[j]
         s += s_j
     return np.array(s)
+
+
+
+
+    
+
+
+
