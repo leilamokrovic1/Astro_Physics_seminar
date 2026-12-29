@@ -36,7 +36,27 @@ def normalize_weights(weights):
     return weights/total
 
 
+## SIMILAR functions just for the rbf-pu method...TODO
+def compute_patch_weights(x, patches, weight_function):
+    weights = np.zeros(len(patches))
 
+    for i, patch in enumerate(patches):
+        center = patch["center"]
+        radius = patch["radius"]
+
+        r = np.linalg.norm(x - center) / radius
+
+        weights[i] = weight_function(r)
+
+    return weights
+
+def weights_normalization(weights):
+    total = np.sum(weights)
+
+    if total <= 0:
+        raise ValueError("No patch covers the evaluation point.")
+
+    return weights / total
 
 
 
