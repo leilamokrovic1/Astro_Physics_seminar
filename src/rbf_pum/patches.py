@@ -65,7 +65,7 @@ def construct_patches(points, centers, H, delta=0.5):
         raise ValueError("At least one patch centre is required")
 
     # Initial patch radii
-    initial_radius = (1 + delta) * H / 2
+    initial_radius = (1 + delta) * H 
     radii = np.full(len(centers), initial_radius)
 
     # KD-tree for patch centres
