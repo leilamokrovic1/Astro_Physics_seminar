@@ -3,8 +3,8 @@ import numpy as np
 
 from rbf_pum.geometry import sample_disk
 from rbf_pum.patches import hexagonal_grid, filter_centers, construct_patches
-from rbf_pum.div_free_rbf_inter import solve_local_coefficients, interpolant
-from rbf_pum.kernels import first_cubic, second_cubic
+from rbf_pum.rbf_pum_method import solve_local_coefficients, interpolant
+from rbf_pum.kernels import first_cubic, second_cubic, wendland
 from rbf_pum.divergence_fcts import divergence_divfree
 from rbf_pum.vector_fields import field_loop
 
@@ -47,7 +47,6 @@ def test_local_interpolation():
 
     assert len(local_coefficients) == len(patches)
 
-    
     for i, patch in enumerate(patches):
 
         local_points = patch["points"]

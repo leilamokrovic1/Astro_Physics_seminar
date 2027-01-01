@@ -19,7 +19,6 @@ def field_loop(v, A0 = 10e-3, R= 0.3):
 def field_trig_div_free(x):
     return np.array([
         np.sin(x[0]) * np.cos(x[1]),
-        -np.cos(x[0]) * np.sin(x[1]),
-        0
+        -np.cos(x[0]) * np.sin(x[1])
     ])
      
